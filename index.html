@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>국기·나라·수도 매칭 퀴즈</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --purple-50: #faf5ff;
+      --purple-100: #f3e8ff;
+      --purple-200: #e9d5ff;
+      --purple-400: #c084fc;
+      --purple-500: #a855f7;
+      --purple-600: #9333ea;
+      --purple-700: #7e22ce;
+      --text: #581c87;
+      --text-muted: #7c6f8a;
+      --touch-min: 3rem;
+      --btn-gap: 0.75rem;
+      --side-pad: clamp(1rem, 4vw, 1.5rem);
+    }
+
+    body {
+      min-height: 100vh;
+      padding: clamp(1rem, 3vw, 1.75rem) var(--side-pad);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 1rem;
+      background: linear-gradient(165deg, var(--purple-100) 0%, #fff 45%, var(--purple-50) 100%);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: min(100%, 28rem);
+      margin: 0 auto;
+    }
+
+    /* 페이지 제목 */
+    .page-title {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .share-tip {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--purple-700);
+      background: var(--purple-50);
+      border: 1px solid var(--purple-200);
+      border-radius: 0.5rem;
+      padding: 0.625rem 0.875rem;
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+
+    .page-title .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--purple-700);
+      background: var(--purple-100);
+      border: 1px solid var(--purple-200);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-title h1 {
+      font-size: clamp(1.25rem, 4vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--purple-700);
+      margin-bottom: 0.35rem;
+    }
+
+    .page-title p {
+      font-size: clamp(0.875rem, 2.5vw, 0.9375rem);
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* 퀴즈 카드 */
+    .quiz-card {
+      background: #fff;
+      border-radius: 1rem;
+      border: 1px solid var(--purple-100);
+      box-shadow:
+        0 4px 8px rgba(126, 34, 206, 0.07),
+        0 12px 28px rgba(126, 34, 206, 0.12),
+        0 24px 48px rgba(126, 34, 206, 0.08);
+      overflow: hidden;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem var(--side-pad);
+      background: var(--purple-50);
+      border-bottom: 1px solid var(--purple-100);
+      font-size: clamp(0.875rem, 2.5vw, 0.9375rem);
+      font-weight: 700;
+      color: var(--purple-700);
+    }
+
+    .quiz-top .score {
+      flex-shrink: 0;
+      color: #fff;
+      background: var(--purple-500);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+    }
+
+    .quiz-content {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .quiz-content.is-leaving {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+
+    .quiz-content.is-entering {
+      animation: slideIn 0.38s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .quiz-body {
+      padding: clamp(1.25rem, 4vw, 1.75rem) var(--side-pad) 0.5rem;
+      text-align: center;
+    }
+
+    .quiz-flag {
+      font-size: clamp(3.25rem, 12vw, 4.5rem);
+      line-height: 1;
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-hint {
+      font-size: clamp(1.15rem, 4vw, 1.35rem);
+      font-weight: 800;
+      color: var(--purple-700);
+      margin-bottom: 0.35rem;
+    }
+
+    .quiz-prompt {
+      font-size: clamp(0.9375rem, 2.5vw, 1rem);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--btn-gap);
+      padding: 0.875rem var(--side-pad) 0;
+    }
+
+    .choice-btn {
+      min-height: var(--touch-min);
+      padding: 0.75rem 0.625rem;
+      font-size: clamp(0.9375rem, 2.8vw, 1.0625rem);
+      font-weight: 700;
+      font-family: inherit;
+      text-align: center;
+      color: var(--purple-700);
+      background: #fff;
+      border: 2px solid var(--purple-200);
+      border-radius: 0.625rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-btn:hover {
+      background: var(--purple-50);
+      border-color: var(--purple-400);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .choice-btn:focus-visible {
+      outline: 3px solid var(--purple-400);
+      outline-offset: 2px;
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .choice-btn.is-correct {
+      color: #166534;
+      background: #dcfce7;
+      border-color: #22c55e;
+    }
+
+    .choice-btn.is-wrong {
+      color: #991b1b;
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .feedback {
+      margin: 0.875rem var(--side-pad) 0;
+      padding: 0.875rem 1rem;
+      border-radius: 0.625rem;
+      font-size: clamp(0.9375rem, 2.5vw, 1rem);
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+
+    .feedback.is-show { display: block; }
+    .feedback.is-correct {
+      color: #166534;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+    }
+    .feedback.is-wrong {
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+    }
+
+    .quiz-actions {
+      padding: var(--btn-gap) var(--side-pad) clamp(1rem, 3vw, 1.25rem);
+    }
+
+    .action-btn {
+      width: 100%;
+      min-height: var(--touch-min);
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 0.625rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .action-btn:focus-visible {
+      outline: 3px solid var(--purple-400);
+      outline-offset: 2px;
+    }
+
+    .next-btn {
+      color: #fff;
+      background: var(--purple-500);
+      border: none;
+      display: none;
+    }
+
+    .next-btn.is-show { display: block; }
+    .next-btn:hover { background: var(--purple-600); }
+    .next-btn:active { transform: scale(0.98); }
+
+    .quiz-result {
+      padding: clamp(1.75rem, 5vw, 2.5rem) var(--side-pad);
+      text-align: center;
+      display: none;
+    }
+
+    .quiz-result.is-show { display: block; }
+
+    .quiz-result h2 {
+      font-size: clamp(1.25rem, 4vw, 1.5rem);
+      font-weight: 800;
+      color: var(--purple-700);
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-result .final-score {
+      font-size: clamp(2rem, 8vw, 2.75rem);
+      font-weight: 800;
+      color: var(--purple-500);
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-result .final-message {
+      font-size: clamp(0.9375rem, 2.5vw, 1rem);
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.55;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--btn-gap);
+    }
+
+    .restart-btn {
+      color: var(--purple-700);
+      background: var(--purple-100);
+      border: 2px solid var(--purple-200);
+    }
+
+    .restart-btn:hover { background: var(--purple-200); }
+
+    .retry-btn {
+      color: #fff;
+      background: var(--purple-500);
+      border: none;
+    }
+
+    .retry-btn:hover { background: var(--purple-600); }
+    .retry-btn.is-hidden { display: none; }
+
+    .quiz-play.is-hidden { display: none; }
+
+    /* 태블릿 */
+    @media (min-width: 600px) {
+      .container {
+        max-width: 34rem;
+      }
+
+      :root {
+        --touch-min: 3.25rem;
+        --btn-gap: 0.875rem;
+      }
+
+      .choices {
+        gap: var(--btn-gap);
+      }
+    }
+
+    /* 넓은 태블릿·작은 PC */
+    @media (min-width: 768px) {
+      .container {
+        max-width: 36rem;
+      }
+
+      body {
+        padding-top: 2rem;
+      }
+    }
+
+    /* 아주 좁은 모바일: 보기 1열로 터치 편하게 */
+    @media (max-width: 320px) {
+      .choices {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="page-title">
+      <p class="share-tip">📎 학생과 공유: <strong>index.html</strong> 파일을 카카오톡·이메일로 보내 주세요. 받은 파일을 더블클릭하면 바로 퀴즈를 풀 수 있습니다.</p>
+      <span class="badge">🌍 WORLD QUIZ</span>
+      <h1>국기·나라·수도 매칭 퀴즈</h1>
+      <p>국기와 나라 이름을 보고 수도를 맞혀 보세요!</p>
+    </header>
+
+    <main class="quiz-card" aria-label="퀴즈">
+
+      <div class="quiz-top">
+        <span id="progress">문제 1/5</span>
+        <span id="score" class="score">점수 0</span>
+      </div>
+
+      <div id="quizPlay" class="quiz-play">
+        <div id="quizContent" class="quiz-content is-entering">
+          <div class="quiz-body">
+            <div id="question"></div>
+          </div>
+
+          <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div id="choices" class="choices" role="group" aria-label="수도 보기"></div>
+
+          <div class="quiz-actions">
+            <button type="button" id="nextBtn" class="action-btn next-btn">다음 문제</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizResult" class="quiz-result" aria-live="polite">
+        <h2 id="resultTitle">퀴즈 완료!</h2>
+        <p id="finalScore" class="final-score">0 / 5</p>
+        <p id="finalMessage" class="final-message"></p>
+        <div class="result-actions">
+          <button type="button" id="retryBtn" class="action-btn retry-btn is-hidden">틀린 문제 다시 풀기</button>
+          <button type="button" id="restartBtn" class="action-btn restart-btn">처음부터 다시 풀기</button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    const quizData = [
+      { flag: "🇰🇷", country: "한국", answer: "서울", wrong: ["도쿄", "베이징", "방콕"] },
+      { flag: "🇯🇵", country: "일본", answer: "도쿄", wrong: ["서울", "베이징", "하노이"] },
+      { flag: "🇫🇷", country: "프랑스", answer: "파리", wrong: ["런던", "베를린", "로마"] },
+      { flag: "🇧🇷", country: "브라질", answer: "브라질리아", wrong: ["리우데자네이루", "부에노스아이레스", "리마"] },
+      { flag: "🇪🇬", country: "이집트", answer: "카이로", wrong: ["트리폴리", "카르툼", "암만"] }
+    ];
+
+    let activeQuizData = quizData;
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let isReviewMode = false;
+    let wrongIndices = [];
+
+    const questionEl = document.getElementById("question");
+    const choicesEl = document.getElementById("choices");
+    const quizContentEl = document.getElementById("quizContent");
+    const quizPlayEl = document.getElementById("quizPlay");
+    const quizResultEl = document.getElementById("quizResult");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const scoreEl = document.getElementById("score");
+    const progressEl = document.getElementById("progress");
+    const resultTitleEl = document.getElementById("resultTitle");
+    const finalScoreEl = document.getElementById("finalScore");
+    const finalMessageEl = document.getElementById("finalMessage");
+
+    const TRANSITION_MS = 280;
+
+    function shuffle(array) {
+      const list = [...array];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    function updateStatus() {
+      progressEl.textContent = `문제 ${currentIndex + 1}/${activeQuizData.length}`;
+      scoreEl.textContent = `점수 ${score}`;
+    }
+
+    function resetInteraction() {
+      answered = false;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      nextBtn.classList.remove("is-show");
+    }
+
+    function renderQuestion(index) {
+      const item = activeQuizData[index];
+      resetInteraction();
+
+      questionEl.innerHTML = `
+        <div class="quiz-flag" aria-hidden="true">${item.flag}</div>
+        <p class="quiz-hint">${item.country}</p>
+        <p class="quiz-prompt">이 나라의 수도는 어디일까요?</p>
+      `;
+
+      const options = shuffle([item.answer, ...item.wrong]);
+      choicesEl.innerHTML = options.map(function (city) {
+        return `<button type="button" class="choice-btn" data-answer="${city}">${city}</button>`;
+      }).join("");
+
+      updateStatus();
+    }
+
+    function handleChoiceClick(event) {
+      const btn = event.target.closest(".choice-btn");
+      if (!btn || answered) return;
+
+      answered = true;
+      const selected = btn.dataset.answer;
+      const correct = activeQuizData[currentIndex].answer;
+      const buttons = choicesEl.querySelectorAll(".choice-btn");
+
+      buttons.forEach(function (b) {
+        b.disabled = true;
+        if (b.dataset.answer === correct) {
+          b.classList.add("is-correct");
+        }
+      });
+
+      if (selected === correct) {
+        score++;
+        updateStatus();
+        btn.classList.add("is-correct");
+        feedbackEl.textContent = "정답이에요! 잘했어요 🎉";
+        feedbackEl.className = "feedback is-show is-correct";
+      } else {
+        btn.classList.add("is-wrong");
+        feedbackEl.textContent = `아쉬워요. 정답은 ${correct}입니다.`;
+        feedbackEl.className = "feedback is-show is-wrong";
+
+        if (!isReviewMode) {
+          const originalIndex = quizData.indexOf(activeQuizData[currentIndex]);
+          if (originalIndex !== -1 && !wrongIndices.includes(originalIndex)) {
+            wrongIndices.push(originalIndex);
+          }
+        }
+      }
+
+      nextBtn.textContent = currentIndex >= activeQuizData.length - 1 ? "결과 보기" : "다음 문제";
+      nextBtn.classList.add("is-show");
+    }
+
+    function showQuestion(index, animate) {
+      if (!animate) {
+        renderQuestion(index);
+        return;
+      }
+
+      quizContentEl.classList.remove("is-entering");
+      quizContentEl.classList.add("is-leaving");
+
+      setTimeout(function () {
+        renderQuestion(index);
+        quizContentEl.classList.remove("is-leaving");
+        quizContentEl.classList.add("is-entering");
+        setTimeout(function () {
+          quizContentEl.classList.remove("is-entering");
+        }, 380);
+      }, TRANSITION_MS);
+    }
+
+    function goNext() {
+      if (!answered) return;
+
+      if (currentIndex >= activeQuizData.length - 1) {
+        showFinalResult();
+        return;
+      }
+
+      currentIndex++;
+      showQuestion(currentIndex, true);
+    }
+
+    function getEncourageMessage(ratio) {
+      if (ratio === 1) return "만점! 세계 지리 박사네요 🌍";
+      if (ratio >= 0.6) return "잘했어요! 조금만 더 연습해 봐요.";
+      return "다시 도전해 보면 더 잘할 수 있어요!";
+    }
+
+    function showFinalResult() {
+      quizPlayEl.classList.add("is-hidden");
+      quizResultEl.classList.add("is-show");
+      progressEl.textContent = "완료";
+
+      const total = activeQuizData.length;
+      const ratio = score / total;
+
+      if (isReviewMode) {
+        resultTitleEl.textContent = "복습 완료!";
+        finalScoreEl.textContent = `${score} / ${total}`;
+        finalMessageEl.textContent = ratio === 1
+          ? "틀렸던 문제를 모두 맞혔어요! 👏"
+          : getEncourageMessage(ratio);
+        retryBtn.classList.add("is-hidden");
+      } else {
+        resultTitleEl.textContent = "퀴즈 완료!";
+        finalScoreEl.textContent = `${score} / ${total}`;
+        finalMessageEl.textContent = getEncourageMessage(ratio);
+
+        if (wrongIndices.length > 0) {
+          retryBtn.classList.remove("is-hidden");
+          retryBtn.textContent = `틀린 문제 다시 풀기 (${wrongIndices.length}문제)`;
+        } else {
+          retryBtn.classList.add("is-hidden");
+        }
+      }
+    }
+
+    function startQuiz(data, review) {
+      activeQuizData = data;
+      isReviewMode = review;
+      currentIndex = 0;
+      score = 0;
+      quizPlayEl.classList.remove("is-hidden");
+      quizResultEl.classList.remove("is-show");
+      showQuestion(0, false);
+    }
+
+    function restartQuiz() {
+      wrongIndices = [];
+      startQuiz(quizData, false);
+    }
+
+    function retryWrongQuiz() {
+      const wrongQuestions = wrongIndices.map(function (i) {
+        return quizData[i];
+      });
+      startQuiz(wrongQuestions, true);
+    }
+
+    choicesEl.addEventListener("click", handleChoiceClick);
+    nextBtn.addEventListener("click", goNext);
+    restartBtn.addEventListener("click", restartQuiz);
+    retryBtn.addEventListener("click", retryWrongQuiz);
+
+    startQuiz(quizData, false);
+  </script>
+</body>
+</html>
